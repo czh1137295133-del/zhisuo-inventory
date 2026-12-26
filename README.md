@@ -1,35 +1,65 @@
-# 汁所库存管理系统（MVP）
+# 汁所库存管理系统（GitHub Pages 部署版）
 
-当前版本：商品档案、库存流水、实时余额汇总、基础登录与角色表。已从现有档案导入 93 项商品主数据；原表历史库存数没有导入，首次启用需盘点确认。
+本项目使用 React + TypeScript + Vite + Supabase，静态前端部署到 GitHub Pages，**不使用 Vercel**。
 
-## 技术栈
-- React + TypeScript + Vite（手机端响应式基础）
-- Supabase Auth + Postgres + RLS
-- 独立于马路卤家项目
+## 一、部署前准备
 
-## 本地运行
-1. 安装 Node.js 20+
-2. `npm install`
-3. 项目已配置 `.env.local`，其中使用 Supabase Project URL 和 publishable key；如果换项目，再修改该文件。
-4. 在 Supabase SQL Editor 依次执行 `supabase/schema.sql`、`supabase/seed_products.sql`
-5. 在 Supabase Authentication 创建老板账号；复制 Auth 用户 UUID，在 SQL Editor 执行：
-   `insert into public.profiles(id,display_name,role) values ('用户UUID','老板','owner');`
-6. `npm run dev`
+- GitHub 仓库：`https://github.com/czh1137295133-del/zhisuo-inventory`
+- 目标分支：`main`
+- GitHub Pages 地址（部署成功后）：`https://czh1137295133-del.github.io/zhisuo-inventory/`
+- Supabase 项目沿用现有项目，不需要新建。
 
-## 安全说明
-- `.env.local` 已加入 `.gitignore`，不要提交到 Git。
-- 当前配置的是 publishable key，可用于前端；绝不要把 `service_role` / secret key 放进前端或提交到 Git。
-- 如果该项目已有真实业务数据，请先备份再执行 SQL。
+## 二、把代码上传到 GitHub
 
-## 当前功能边界
-- 库存由流水汇总：入库/退货/正向调整增加；领用出库/报损减少。
-- 当前界面已提供入库、出库、报损和调整流水；盘点审核、采购单、加工转换、批次保质期、采购预警仍属于下一迭代。
-- 上线前需要进一步加固数据库函数和 RLS，尤其是盘点审核与老板角色首次初始化；不可直接把当前骨架当作已完成的生产系统。
+将本项目全部文件上传到仓库根目录，保留 `.github/workflows/deploy.yml`。不要上传 `.env.local`、`node_modules` 或 `dist`。
 
-## 初始化老板与员工角色
+## 三、配置 GitHub Actions Secrets
 
-在 Supabase Dashboard → SQL Editor 中执行 `supabase/init_user_roles.sql`，将已创建的 Auth 用户绑定为老板（owner）和员工（staff）。执行后确认查询返回两条记录且角色正确。
+进入 GitHub 仓库：Settings → Secrets and variables → Actions → New repository secret，新增：
 
-## 角色权限补充
+| Secret 名称 | 内容 |
+|---|---|
+| `VITE_SUPABASE_URL` | 现有 Supabase 项目的 Project URL |
+| `VITE_SUPABASE_ANON_KEY` | 现有 Supabase 项目的 Publishable key（旧项目可能显示 anon public key） |
 
-执行 `supabase/enforce_role_permissions.sql`，让数据库层面也限制只有 owner 能新增 `adjustment` 类型库存调整；员工仍可按权限登记日常入库、出库和报损。前端登录框支持输入 `admin` / `123`，分别映射到 Supabase Auth 邮箱 `admin@zhisuo.local` / `123@zhisuo.local`。如果创建 Auth 用户时使用的邮箱不是这两个值，需要同步修改 `src/App.tsx` 中的映射。
+不要填写 `service_role` 或 Secret key。前端只能使用 publishable/anon public key，数据库必须正确配置 RLS。
+
+## 四、开启 GitHub Pages
+
+进入仓库 Settings → Pages，在 Build and deployment 的 Source 中选择 **GitHub Actions**。
+
+## 五、触发部署并查看网址
+
+将代码推送到 `main` 分支后，进入仓库 Actions，等待 `Deploy to GitHub Pages` 工作流全部变绿。成功后访问：
+
+`https://czh1137295133-del.github.io/zhisuo-inventory/`
+
+以后每次更新并推送到 `main`，GitHub Actions 都会自动重新部署。
+
+## 六、Supabase 登录回调配置
+
+进入 Supabase Dashboard → Authentication → URL Configuration：
+
+- Site URL：`https://czh1137295133-del.github.io`
+- Redirect URLs：添加 `https://czh1137295133-del.github.io/zhisuo-inventory/`
+
+如果登录用户使用邮箱密码直接登录且没有启用邮箱确认，通常不会跳转到回调地址；仍建议配置以支持后续确认邮件和密码恢复。
+
+## 七、首次上线验收
+
+1. 分别用老板和员工账号登录。
+2. 检查商品档案是否显示（项目内置 93 项商品主数据）。
+3. 先实际盘点并确认期初库存；旧库存余额不会自动从旧表导入。
+4. 测试入库、出库、报损，检查库存余额和流水是否更新。
+5. 检查员工不能执行老板专属的库存调整。
+6. 刷新页面、退出再登录，确认数据仍然存在。
+
+## 安全提醒
+
+- `.env.local` 只用于本地开发，已在 `.gitignore` 中排除；不要提交。
+- 不要把 Supabase `service_role` / Secret key 放进前端、GitHub 文件或 Actions secrets 供前端使用。
+- 员工测试密码较弱，正式使用前请更换为强密码。
+
+## 当前功能范围
+
+当前版本包含商品档案、库存流水、实时余额汇总、基础登录与角色表，以及入库、出库、报损和调整登记。盘点审核、采购单、加工转换、批次保质期、自动采购预警等尚未实现，不能将其视为已具备的功能。
