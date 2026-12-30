@@ -9,3 +9,5 @@
 @media(max-width:760px){.product-toolbar-right{gap:8px}.product-toolbar-right>span{display:none}}
 
 .thresholdinput{width:92px;padding:7px 8px;font-size:12px}
+
+.subtle{font-size:12px;color:#7b8980;margin:7px 0 0}.alertcount{background:#fff0e8;color:#a94c22;padding:7px 11px;border-radius:20px;font-size:12px;white-space:nowrap}
