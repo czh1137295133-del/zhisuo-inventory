@@ -3,3 +3,9 @@
 
 /* Product category filters */
 .categoryfilters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.categoryfilters button{display:inline-flex;align-items:center;gap:8px;border:1px solid #e2e9e1;background:#f8faf7;color:#53665a;padding:8px 12px;border-radius:20px;font-size:12px}.categoryfilters button span{background:#e9efe8;border-radius:12px;padding:1px 7px;color:#6f7d72}.categoryfilters button.selected{background:#244c39;border-color:#244c39;color:#fff}.categoryfilters button.selected span{background:#41654f;color:#fff}
+
+/* Product management and stock threshold */
+.product-toolbar-right{display:flex;align-items:center;gap:14px}.product-toolbar-right>span{font-size:12px;color:#849087}.lowstock{display:inline-block;background:#fff0e8;color:#a94c22;padding:4px 8px;border-radius:20px;font-size:12px}.normalstock{color:#6f8174;font-size:12px}
+@media(max-width:760px){.product-toolbar-right{gap:8px}.product-toolbar-right>span{display:none}}
+
+.thresholdinput{width:92px;padding:7px 8px;font-size:12px}
